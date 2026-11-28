@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Chatting - Connect Instantly</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #edf1f7;
+    color: #172033;
+}
+
+button, input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+}
+
+#authPage {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.authBox {
+    width: 100%;
+    max-width: 400px;
+    background: white;
+    padding: 30px;
+    border-radius: 18px;
+    box-shadow: 0 10px 35px #0001;
+}
+
+.logo {
+    font-size: 30px;
+    font-weight: bold;
+    color: #2563eb;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #777;
+    margin-bottom: 25px;
+}
+
+.authBox input {
+    width: 100%;
+    padding: 13px;
+    margin: 8px 0;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    outline: none;
+}
+
+.authBox input:focus {
+    border-color: #2563eb;
+}
+
+.btn {
+    padding: 12px;
+    border-radius: 9px;
+    background: #2563eb;
+    color: white;
+    font-weight: bold;
+}
+
+.btn:hover {
+    background: #1d4ed8;
+}
+
+.authButtons {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.authButtons button {
+    flex: 1;
+}
+
+.secondary {
+    background: #e8eef9;
+    color: #2563eb;
+}
+
+#app {
+    display: none;
+    height: 100dvh;
+    padding: 15px;
+}
+
+.container {
+    height: 100%;
+    max-width: 1200px;
+    margin: auto;
+    background: white;
+    border-radius: 15px;
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    overflow: hidden;
+    box-shadow: 0 5px 30px #0001;
+}
+
+.sidebar {
+    border-right: 1px solid #eee;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.sideHeader {
+    padding: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.sideHeader h2 {
+    color: #2563eb;
+    margin-bottom: 12px;
+}
+
+#myName {
+    font-size: 12px;
+    color: #777;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+#search {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+}
+
+#users {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 17px;
+    border-bottom: 1px solid #f3f3f3;
+    cursor: pointer;
+}
+
+.user:hover, .user.active {
+    background: #eff5ff;
+}
+
+.avatar {
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    background: #dbeafe;
+    color: #2563eb;
+    display: grid;
+    place-items: center;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.userName {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.userEmail {
+    font-size: 11px;
+    color: #888;
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+}
+
+.sideFooter {
+    padding: 12px;
+    border-top: 1px solid #eee;
+}
+
+.sideFooter button {
+    width: 100%;
+}
+
+.main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.welcome {
+    margin: auto;
+    text-align: center;
+    color: #777;
+    padding: 20px;
+}
+
+.welcome .icon {
+    font-size: 60px;
+}
+
+.chatHeader {
+    padding: 16px;
+    border-bottom: 1px solid #eee;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    background: #f8faff;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.message {
+    max-width: 75%;
+    padding: 11px 14px;
+    background: #e6edfa;
+    border-radius: 13px;
+    align-self: flex-start;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.message.mine {
+    background: #d8e8ff;
+    align-self: flex-end;
+}
+
+.message small {
+    display: block;
+    text-align: right;
+    color: #777;
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+.composer {
+    display: flex;
+    gap: 10px;
+    padding: 13px;
+    border-top: 1px solid #eee;
+}
+
+.composer input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    outline: none;
+}
+
+.composer button {
+    padding: 12px 18px;
+}
+
+.empty {
+    text-align: center;
+    color: #888;
+    padding: 20px;
+}
+
+#status {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #172033;
+    color: white;
+    padding: 12px 18px;
+    border-radius: 10px;
+    display: none;
+    z-index: 10;
+    max-width: 90%;
+    font-size: 13px;
+}
+
+@media(max-width:650px) {
+
+    #app {
+        padding: 0;
+    }
+
+    .container {
+        border-radius: 0;
+        grid-template-columns: 105px 1fr;
+    }
+
+    .sideHeader {
+        padding: 10px 6px;
+    }
+
+    .sideHeader h2 {
+        font-size: 15px;
+    }
+
+    #myName {
+        display: none;
+    }
+
+    .user {
+        flex-direction: column;
+        text-align: center;
+        padding: 12px 4px;
+        gap: 5px;
+    }
+
+    .userEmail {
+        display: none;
+    }
+
+    .userName {
+        font-size: 11px;
+    }
+
+    .sideFooter {
+        padding: 5px;
+    }
+
+    .message {
+        max-width: 90%;
+    }
+
+    .messages {
+        padding: 12px;
+    }
+
+    .composer {
+        padding: 8px;
+    }
+
+    .composer button {
+        padding: 10px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN / SIGNUP -->
+
+<div id="authPage">
+
+    <div class="authBox">
+
+        <div class="logo">Chatting.</div>
+
+        <div class="subtitle">
+            Connect with people instantly.
+        </div>
+
+        <input
+            id="name"
+            placeholder="Your Name (Signup only)"
+            maxlength="30"
+        >
+
+        <input
+            id="email"
+            type="email"
+            placeholder="Email Address"
+        >
+
+        <input
+            id="password"
+            type="password"
+            placeholder="Password"
+        >
+
+        <div class="authButtons">
+
+            <button class="btn" onclick="login()">
+                Login
+            </button>
+
+            <button
+                class="btn secondary"
+                onclick="signup()"
+            >
+                Signup
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- CHAT APPLICATION -->
+
+<div id="app">
+
+    <div class="container">
+
+        <div class="sidebar">
+
+            <div class="sideHeader">
+
+                <h2>Chatting.</h2>
+
+                <div id="myName"></div>
+
+                <input
+                    id="search"
+                    placeholder="Search people..."
+                    oninput="renderUsers()"
+                >
+
+            </div>
+
+            <div id="users">
+                <div class="empty">Loading users...</div>
+            </div>
+
+            <div class="sideFooter">
+
+                <button
+                    class="btn"
+                    onclick="logout()"
+                >
+                    Logout
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <div class="main" id="main">
+
+            <div class="welcome">
+
+                <div class="icon">💬</div>
+
+                <h2>Welcome to Chatting</h2>
+
+                <p>Select a person to start chatting.</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div id="status"></div>
+
+
+<!-- FIREBASE -->
+
+<script type="module">
+
+import {
+    initializeApp
+}
+from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+
+
+import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    onAuthStateChanged,
+    signOut
+}
+from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+
+
+import {
+    getFirestore,
+    doc,
+    setDoc,
+    getDoc,
+    collection,
+    getDocs,
+    addDoc,
+    query,
+    orderBy,
+    onSnapshot,
+    serverTimestamp,
+    updateDoc
+}
+from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+
+// FIREBASE CONFIGURATION
+
+const firebaseConfig = {
+
+    apiKey: "AIzaSyCk3JWP-Qefjq9n0zUbmbD3EUBuV9vIblE",
+
+    authDomain: "chatting-63dc5.firebaseapp.com",
+
+    projectId: "chatting-63dc5",
+
+    storageBucket: "chatting-63dc5.firebasestorage.app",
+
+    messagingSenderId: "617324902409",
+
+    appId: "1:617324902409:web:feabcffce6e20bfdd3e0d8",
+
+    measurementId: "G-3DH3LGSXW6"
+
+};
+
+
+// INITIALIZE
+
+const app = initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+
+const db = getFirestore(app);
+
+
+// GLOBAL VARIABLES
+
+let currentUser = null;
+
+let currentProfile = null;
+
+let selectedUser = null;
+
+let usersList = [];
+
+let stopMessages = null;
+
+
+// HELPER FUNCTIONS
+
+function notify(text) {
+
+    const box = document.getElementById("status");
+
+    box.innerText = text;
+
+    box.style.display = "block";
+
+    clearTimeout(notify.timer);
+
+    notify.timer = setTimeout(() => {
+
+        box.style.display = "none";
+
+    }, 3500);
+
+}
+
+
+function errorMessage(error) {
+
+    const errors = {
+
+        "auth/email-already-in-use":
+            "Email already registered. Please login.",
+
+        "auth/invalid-email":
+            "Invalid email address.",
+
+        "auth/weak-password":
+            "Password must contain at least 6 characters.",
+
+        "auth/invalid-credential":
+            "Incorrect email or password.",
+
+        "permission-denied":
+            "Database permission denied. Check Firestore Rules."
+
+    };
+
+    return errors[error.code] || error.message;
+
+}
+
+
+function initials(name) {
+
+    return (name || "?")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(x => x[0])
+        .join("")
+        .toUpperCase();
+
+}
+
+
+// SIGNUP
+
+window.signup = async function() {
+
+    const name =
+        document.getElementById("name").value.trim();
+
+    const email =
+        document.getElementById("email").value.trim().toLowerCase();
+
+    const password =
+        document.getElementById("password").value;
+
+
+    if (!name) {
+
+        notify("Enter your name.");
+
+        return;
+
+    }
+
+    try {
+
+        const result =
+            await createUserWithEmailAndPassword(
+                auth,
+                email,
+                password
+            );
+
+
+        await setDoc(
+            doc(db, "users", result.user.uid),
+            {
+
+                uid: result.user.uid,
+
+                displayName: name,
+
+                email: email,
+
+                createdAt: serverTimestamp()
+
+            }
+        );
+
+
+        notify("Account created successfully!");
+
+    }
+
+    catch(error) {
+
+        notify(errorMessage(error));
+
+    }
+
+};
+
+
+// LOGIN
+
+window.login = async function() {
+
+    const email =
+        document.getElementById("email").value.trim().toLowerCase();
+
+    const password =
+        document.getElementById("password").value;
+
+
+    try {
+
+        await signInWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
+
+    }
+
+    catch(error) {
+
+        notify(errorMessage(error));
+
+    }
+
+};
+
+
+// LOGOUT
+
+window.logout = async function() {
+
+    if(stopMessages) stopMessages();
+
+    await signOut(auth);
+
+};
+
+
+// AUTHENTICATION STATE
+
+onAuthStateChanged(auth, async user => {
+
+    currentUser = user;
+
+    if(stopMessages) {
+
+        stopMessages();
+
+        stopMessages = null;
+
+    }
+
+    selectedUser = null;
+
+
+    if(!user) {
+
+        currentProfile = null;
+
+        document.getElementById("authPage").style.display = "flex";
+
+        document.getElementById("app").style.display = "none";
+
+        return;
+
+    }
+
+
+    try {
+
+        const userRef = doc(db, "users", user.uid);
+
+        const snap = await getDoc(userRef);
+
+
+        if(!snap.exists()) {
+
+            const fallback =
+                (user.email || "user").split("@")[0];
+
+            await setDoc(userRef, {
+
+                uid: user.uid,
+
+                displayName: fallback,
+
+                email: (user.email || "").toLowerCase(),
+
+                createdAt: serverTimestamp()
+
+            });
+
+            currentProfile = {
+
+                uid: user.uid,
+
+                displayName: fallback,
+
+                email: user.email || ""
+
+            };
+
+        } else {
+
+            currentProfile = snap.data();
+
+        }
+
+
+        document.getElementById("myName").innerText =
+            currentProfile.displayName + " (" + user.email + ")";
+
+
+        document.getElementById("authPage").style.display = "none";
+
+        document.getElementById("app").style.display = "block";
+
+
+        loadUsers();
+
+    }
+
+    catch(error) {
+
+        notify(errorMessage(error));
+
+    }
+
+});
+
+
+// LOAD USERS
+
+async function loadUsers() {
+
+    try {
+
+        const snap =
+            await getDocs(collection(db, "users"));
+
+
+        usersList = snap.docs
+
+            .map(d => d.data())
+
+            .filter(u => u.uid !== currentUser.uid);
+
+
+        renderUsers();
+
+    }
+
+    catch(error) {
+
+        notify(errorMessage(error));
+
+    }
+
+}
+
+
+// SEARCH USERS
+
+window.renderUsers = function() {
+
+    const search =
+        document.getElementById("search").value.toLowerCase();
+
+    const box =
+        document.getElementById("users");
+
+
+    box.innerHTML = "";
+
+
+    const filtered = usersList.filter(user => {
+
+        return (
+
+            (user.displayName || "").toLowerCase().includes(search)
+
+            ||
+
+            (user.email || "").toLowerCase().includes(search)
+
+        );
+
+    });
+
+
+    if(filtered.length === 0) {
+
+        box.innerHTML =
+            '<div class="empty">No users found.</div>';
+
+        return;
+
+    }
+
+
+    filtered.forEach(user => {
+
+        const row = document.createElement("div");
+
+        row.className = "user";
+
+        const avatar = document.createElement("div");
+
+        avatar.className = "avatar";
+
+        avatar.innerText = initials(user.displayName);
+
+
+        const details = document.createElement("div");
+
+        const name = document.createElement("div");
+
+        name.className = "userName";
+
+        name.innerText = user.displayName || "User";
+
+
+        const email = document.createElement("div");
+
+        email.className = "userEmail";
+
+        email.innerText = user.email || "";
+
+
+        details.append(name, email);
+
+        row.append(avatar, details);
+
+
+        row.onclick = () => openChat(user);
+
+
+        box.append(row);
+
+    });
+
+};
+
+
+// UNIQUE CHAT ID
+
+function getChatId(uid1, uid2) {
+
+    return [uid1, uid2].sort().join("_");
+
+}
+
+
+// OPEN CHAT
+
+async function openChat(user) {
+
+    selectedUser = user;
+
+
+    const chatId = getChatId(
+        currentUser.uid,
+        user.uid
+    );
+
+
+    try {
+
+        const chatRef = doc(db, "chats", chatId);
+
+        const chatSnap = await getDoc(chatRef);
+
+
+        if(!chatSnap.exists()) {
+
+            await setDoc(chatRef, {
+
+                members: [
+                    currentUser.uid,
+                    user.uid
+                ],
+
+                createdAt: serverTimestamp(),
+
+                lastMessage: ""
+
+            });
+
+        }
+
+
+        showChat(user, chatId);
+
+    }
+
+    catch(error) {
+
+        notify(errorMessage(error));
+
+    }
+
+}
+
+
+// CHAT INTERFACE
+
+function showChat(user, chatId) {
+
+    const main = document.getElementById("main");
+
+    main.innerHTML = "";
+
+
+    const header = document.createElement("div");
+
+    header.className = "chatHeader";
+
+    const avatar = document.createElement("div");
+
+    avatar.className = "avatar";
+
+    avatar.innerText = initials(user.displayName);
+
+
+    const title = document.createElement("div");
+
+    title.innerText = user.displayName;
+
+
+    header.append(avatar, title);
+
+
+    const messages = document.createElement("div");
+
+    messages.className = "messages";
+
+    messages.id = "messages";
+
+
+    const form = document.createElement("form");
+
+    form.className = "composer";
+
+
+    const input = document.createElement("input");
+
+    input.id = "messageInput";
+
+    input.placeholder = "Type a message...";
+
+    input.maxLength = 4000;
+
+
+    const send = document.createElement("button");
+
+    send.className = "btn";
+
+    send.innerText = "Send";
+
+    send.type = "submit";
+
+
+    form.append(input, send);
+
+
+    main.append(header, messages, form);
+
+
+    if(stopMessages) stopMessages();
+
+
+    const messagesRef =
+        collection(db, "chats", chatId, "messages");
+
+
+    const q = query(
+        messagesRef,
+        orderBy("createdAt", "asc")
+    );
+
+
+    stopMessages = onSnapshot(q, snapshot => {
+
+        messages.innerHTML = "";
+
+
+        if(snapshot.empty) {
+
+            messages.innerHTML =
+                '<div class="empty">Say hello 👋</div>';
+
+        }
+
+
+        snapshot.forEach(docSnap => {
+
+            const message = docSnap.data();
+
+            const bubble = document.createElement("div");
+
+
+            bubble.className =
+                "message" +
+                (
+                    message.senderId === currentUser.uid
+                    ? " mine"
+                    : ""
+                );
+
+
+            const text = document.createElement("div");
+
+            text.innerText = message.text;
+
+
+            const time = document.createElement("small");
+
+            const date = message.createdAt?.toDate?.();
+
+            time.innerText = date
+                ? date.toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit"
+                })
+                : "Sending...";
+
+
+            bubble.append(text, time);
+
+            messages.append(bubble);
+
+        });
+
+
+        messages.scrollTop = messages.scrollHeight;
+
+    }, error => {
+
+        notify(errorMessage(error));
+
+    });
+
+
+    form.onsubmit = async event => {
+
+        event.preventDefault();
+
+
+        const text = input.value.trim();
+
+
+        if(!text) return;
+
+
+        send.disabled = true;
+
+
+        try {
+
+            await addDoc(messagesRef, {
+
+                text: text,
+
+                senderId: currentUser.uid,
+
+                createdAt: serverTimestamp()
+
+            });
+
+
+            await updateDoc(chatRef, {});
+
+        }
+
+        catch(error) {
+
+            notify(errorMessage(error));
+
+        }
+
+        finally {
+
+            send.disabled = false;
+
+        }
+
+    };
+
+
+    input.focus();
+
+}
+
+</script>
+
+</body>
+</html>
