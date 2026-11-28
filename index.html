@@ -1136,7 +1136,11 @@ function showChat(user, chatId) {
         send.disabled = true;
 
 
-        try {
+
+
+       try {
+
+            const chatRef = doc(db, "chats", chatId);
 
             await addDoc(messagesRef, {
 
@@ -1148,10 +1152,20 @@ function showChat(user, chatId) {
 
             });
 
+            await updateDoc(chatRef, {
 
-            await updateDoc(chatRef, {});
+                lastMessage: text,
+
+                updatedAt: serverTimestamp()
+
+            });
+
+            input.value = "";
 
         }
+
+
+    
 
         catch(error) {
 
